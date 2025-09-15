@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediStore - Owner Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2a7fba;
+            --secondary: #3bb77e;
+            --dark: #253d4e;
+            --light: #f7f8fa;
+            --danger: #f74b81;
+            --warning: #f59758;
+            --white: #ffffff;
+            --sidebar: #1a3a5a;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background-color: var(--sidebar);
+            color: var(--white);
+            padding: 20px 0;
+            transition: var(--transition);
+            height: 100vh;
+            position: fixed;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo i {
+            color: var(--secondary);
+            font-size: 1.8rem;
+            margin-right: 10px;
+        }
+
+        .logo h1 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--white);
+        }
+
+        .logo span {
+            color: var(--secondary);
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: var(--transition);
+            border-left: 3px solid transparent;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--white);
+            border-left: 3px solid var(--secondary);
+        }
+
+        .menu-item i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .menu-item.active i {
+            color: var(--secondary);
+        }
+
+        .menu-item span {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .menu-divider {
+            height: 1px;
+            background-color: rgba(255, 255, 255, 0.1);
+            margin: 15px 20px;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            transition: var(--transition);
+        }
+
+        /* Top Navigation */
+        .top-nav {
+            background-color: var(--white);
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .search-bar {
+            position: relative;
+            width: 400px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            border-radius: 30px;
+            border: 1px solid #ddd;
+            font-size: 0.9rem;
+        }
+
+        .search-bar i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7e7e7e;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+        }
+
+        .notification {
+            position: relative;
+            margin-right: 25px;
+            cursor: pointer;
+        }
+
+        .notification i {
+            font-size: 1.2rem;
+            color: var(--dark);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--danger);
+            color: var(--white);
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .profile-img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #ddd;
+            overflow: hidden;
+            margin-right: 10px;
+        }
+
+        .profile-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-info h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .profile-info p {
+            font-size: 0.8rem;
+            color: #7e7e7e;
+        }
+
+        /* Dashboard Content */
+        .dashboard-content {
+            padding: 25px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .page-title h2 {
+            font-size: 1.8rem;
+            color: var(--dark);
+        }
+
+        .page-title p {
+            color: #7e7e7e;
+            font-size: 0.9rem;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .btn i {
+            margin-right: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background-color: #1f6a9a;
+        }
+
+        .btn-success {
+            background-color: var(--secondary);
+            color: var(--white);
+        }
+
+        .btn-success:hover {
+            background-color: #2e9d6b;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: var(--white);
+        }
+
+        .btn-danger:hover {
+            background-color: #e03a6d;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #7e7e7e;
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Products Table */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+
+        td {
+            font-size: 0.9rem;
+            color: #555;
+            vertical-align: middle;
+        }
+
+        .product-img {
+            width: 50px;
+            height: 50px;
+            background-color: #f1f1f1;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .product-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status.in-stock {
+            background-color: rgba(59, 183, 126, 0.1);
+            color: var(--secondary);
+        }
+
+        .status.low-stock {
+            background-color: rgba(245, 151, 88, 0.1);
+            color: var(--warning);
+        }
+
+        .status.out-of-stock {
+            background-color: rgba(247, 75, 129, 0.1);
+            color: var(--danger);
+        }
+
+        .action-btn {
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+        }
+
+        .action-btn.edit {
+            background-color: rgba(42, 127, 186, 0.1);
+            color: var(--primary);
+            margin-right: 5px;
+        }
+
+        .action-btn.delete {
+            background-color: rgba(247, 75, 129, 0.1);
+            color: var(--danger);
+        }
+
+        .action-btn:hover {
+            opacity: 0.8;
+        }
+
+        /* Orders Table */
+        .order-status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .order-status.pending {
+            background-color: rgba(245, 151, 88, 0.1);
+            color: var(--warning);
+        }
+
+        .order-status.processing {
+            background-color: rgba(42, 127, 186, 0.1);
+            color: var(--primary);
+        }
+
+        .order-status.shipped {
+            background-color: rgba(59, 183, 126, 0.1);
+            color: var(--secondary);
+        }
+
+        .order-status.delivered {
+            background-color: rgba(59, 183, 126, 0.2);
+            color: var(--secondary);
+        }
+
+        .order-status.cancelled {
+            background-color: rgba(247, 75, 129, 0.1);
+            color: var(--danger);
+        }
+
+        /* Add Product Form */
+        .form-container {
+            background-color: var(--white);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            padding: 25px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(42, 127, 186, 0.2);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .form-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 80px;
+                overflow: hidden;
+            }
+
+            .logo h1, .menu-item span {
+                display: none;
+            }
+
+            .menu-item {
+                justify-content: center;
+                padding: 15px 0;
+            }
+
+            .menu-item i {
+                margin-right: 0;
+                font-size: 1.2rem;
+            }
+
+            .main-content {
+                margin-left: 80px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .search-bar {
+                width: 200px;
+            }
+
+            .profile-info {
+                display: none;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .search-bar {
+                width: 100%;
+                margin-bottom: 15px;
+            }
+
+            .top-nav {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 15px;
+            }
+
+            .user-profile {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-prescription-bottle-alt"></i>
+                <h1>Medi<span>Store</span></h1>
+            </div>
+        </div>
+
+        <div class="sidebar-menu">
+            <a href="#" class="menu-item active">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="fas fa-pills"></i>
+                <span>Products</span>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Orders</span>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="fas fa-truck"></i>
+                <span>Delivery</span>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="fas fa-chart-line"></i>
+                <span>Reports</span>
+            </a>
+
+            <div class="menu-divider"></div>
+
+            <a href="#" class="menu-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+            <a href="/" class="menu-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Navigation -->
+        <div class="top-nav">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search products, orders...">
+            </div>
+
+            <div class="user-profile">
+                <div class="notification">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">3</span>
+                </div>
+
+                <div class="profile-img">
+                    <img src="https://randomuser.me/api/portraits/men/45.jpg" alt="User">
+                </div>
+
+                <div class="profile-info">
+                    <h4>Store Owner</h4>
+                    <p>Admin</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-content">
+            <div class="page-header">
+                <div class="page-title">
+                    <h2>Store Management</h2>
+                    <p>Manage your medical products and customer orders</p>
+                </div>
+
+                <button class="btn btn-primary" id="addProductBtn">
+                    <i class="fas fa-plus"></i> Add Product
+                </button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <div class="tab active" data-tab="products">Products</div>
+                <div class="tab" data-tab="orders">Orders</div>
+                <div class="tab" data-tab="delivery">Delivery</div>
+            </div>
+
+            <!-- Products Tab -->
+            <div class="tab-content active" id="products-tab">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div style="display: flex; align-items: center;">
+                                        <div class="product-img">
+                                            <img src="https://www.freepnglogos.com/uploads/medicine-png/medicine-png-medical-clipart-png-image-5.png" alt="Product">
+                                        </div>
+                                        <div style="margin-left: 10px;">
+                                            <h5>Paracetamol 500mg</h5>
+                                            <p style="font-size: 0.8rem; color: #7e7e7e;">10 tablets</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Pain Relief</td>
+                                <td>$4.99</td>
+                                <td>142</td>
+                                <td><span class="status in-stock">In Stock</span></td>
+                                <td>
+                                    <button class="action-btn edit">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="action-btn delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div style="display: flex; align-items: center;">
+                                        <div class="product-img">
+                                            <img src="https://www.freepnglogos.com/uploads/medicine-png/medicine-png-medical-clipart-png-image-5.png" alt="Product">
+                                        </div>
+                                        <div style="margin-left: 10px;">
+                                            <h5>Ibuprofen 200mg</h5>
+                                            <p style="font-size: 0.8rem; color: #7e7e7e;">20 tablets</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Pain Relief</td>
+                                <td>$8.99</td>
+                                <td>56</td>
+                                <td><span class="status in-stock">In Stock</span></td>
+                                <td>
+                                    <button class="action-btn edit">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="action-btn delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div style="display: flex; align-items: center;">
+                                        <div class="product-img">
+                                            <img src="https://www.freepnglogos.com/uploads/medicine-png/medicine-png-medical-clipart-png-image-5.png" alt="Product">
+                                        </div>
+                                        <div style="margin-left: 10px;">
+                                            <h5>Omeprazole 20mg</h5>
+                                            <p style="font-size: 0.8rem; color: #7e7e7e;">14 capsules</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Antacid</td>
+                                <td>$12.50</td>
+                                <td>23</td>
+                                <td><span class="status low-stock">Low Stock</span></td>
+                                <td>
+                                    <button class="action-btn edit">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="action-btn delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div style="display: flex; align-items: center;">
+                                        <div class="product-img">
+                                            <img src="https://www.freepnglogos.com/uploads/medicine-png/medicine-png-medical-clipart-png-image-5.png" alt="Product">
+                                        </div>
+                                        <div style="margin-left: 10px;">
+                                            <h5>Cetirizine 10mg</h5>
+                                            <p style="font-size: 0.8rem; color: #7e7e7e;">30 tablets</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Allergy</td>
+                                <td>$5.99</td>
+                                <td>0</td>
+                                <td><span class="status out-of-stock">Out of Stock</span></td>
+                                <td>
+                                    <button class="action-btn edit">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="action-btn delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Orders Tab -->
+            <div class="tab-content" id="orders-tab">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Date</th>
+                                <th>Items</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>#MED-1001</td>
+                                <td>John Smith</td>
+                                <td>12 May 2023</td>
+                                <td>3</td>
+                                <td>$24.99</td>
+                                <td><span class="order-status pending">Pending</span></td>
+                                <td>
+                                    <button class="action-btn edit">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#MED-1002</td>
+                                <td>Sarah Johnson</td>
+                                <td>11 May 2023</td>
+                                <td>2</td>
+                                <td>$18.50</td>
+                                <td><span class="order-status processing">Processing</span></td>
+                                <td>
+                                    <buttoxn class="action-btn edit">
+                                        <i class="fas fa-eye"></i>
+                                    </buttoxn>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#MED-1003</td>
+                                <td>Michael Brown</td>
+                                <td>10 May 2023</td>
+                                <td>5</td>
+                                <td>$42.75</td>
+                                <td><span class="order-status shipped">Shipped</span></td>
+                                <td>
+                                    <button class="action-btn edit">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#MED-1004</td>
+                                <td>Emily Davis</td>
+                                <td>08 May 2023</td>
+                                <td>1</td>
+                                <td>$8.99</td>
+                                <td><span class="order-status delivered">Delivered</span></td>
+                                <td>
+                                    <button class="action-btn edit">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Delivery Tab -->
+            <div class="tab-content" id="delivery-tab">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Delivery Address</th>
+                                <th>Contact</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>#MED-1002</td>
+                                <td>Sarah Johnson</td>
+                                <td>123 Health St, Apt 4B, Medical City</td>
+                                <td>+1 555-123-4567</td>
+                                <td><span class="order-status processing">Out for Delivery</span></td>
+                                <td>
+                                    <button class="btn btn-success btn-sm">
+                                        <i class="fas fa-check"></i> Complete
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#MED-1001</td>
+                                <td>John Smith</td>
+                                <td>456 Wellness Ave, Medical City</td>
+                                <td>+1 555-987-6543</td>
+                                <td><span class="order-status pending">Pending Dispatch</span></td>
+                                <td>
+                                    <button class="btn btn-primary btn-sm">
+                                        <i class="fas fa-truck"></i> Dispatch
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#MED-1005</td>
+                                <td>Robert Wilson</td>
+                                <td>789 Care Blvd, Medical City</td>
+                                <td>+1 555-456-7890</td>
+                                <td><span class="order-status pending">Pending Dispatch</span></td>
+                                <td>
+                                    <button class="btn btn-primary btn-sm">
+                                        <i class="fas fa-truck"></i> Dispatch
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Add Product Form (Hidden by default) -->
+            <div class="form-container" id="addProductForm" style="display: none;">
+                <h3 style="margin-bottom: 20px;">Add New Product</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productName">Product Name</label>
+                        <input type="text" id="productName" class="form-control" placeholder="Enter product name">
+                    </div>
+                    <div class="form-group">
+                        <label for="productCategory">Category</label>
+                        <select id="productCategory" class="form-control">
+                            <option value="">Select category</option>
+                            <option value="pain-relief">Pain Relief</option>
+                            <option value="antacid">Antacid</option>
+                            <option value="allergy">Allergy</option>
+                            <option value="antibiotics">Antibiotics</option>
+                            <option value="vitamins">Vitamins</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productPrice">Price</label>
+                        <input type="number" id="productPrice" class="form-control" placeholder="Enter price" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="productQuantity">Quantity</label>
+                        <input type="number" id="productQuantity" class="form-control" placeholder="Enter quantity">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="productDescription">Description</label>
+                    <textarea id="productDescription" class="form-control" rows="3" placeholder="Enter product description"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="productImage">Product Image</label>
+                    <input type="file" id="productImage" class="form-control">
+                </div>
+
+                <div class="form-footer">
+                    <button class="btn btn-danger">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button class="btn btn-success">
+                        <i class="fas fa-save"></i> Save Product
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple tab switching functionality
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs and content
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked tab and corresponding content
+                tab.classList.add('active');
+                const tabId = tab.getAttribute('data-tab');
+                document.getElementById(`${tabId}-tab`).classList.add('active');
+            });
+        });
+
+        // Show/hide add product form
+        document.getElementById('addProductBtn').addEventListener('click', () => {
+            document.getElementById('addProductForm').style.display = 'block';
+            window.scrollTo(0, document.body.scrollHeight);
+        });
+    </script>
+</body>
+</html>
